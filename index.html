@@ -1,1 +1,610 @@
-htmil
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بنیاتنەر — هەڵەبجە</title>
+  <style>
+    :root {
+      --brand: #145a4a; --brand-2: #0f3f34; --accent: #d99b26;
+      --bg: #f3f5f4; --card: #fff; --text: #1b2421; --muted: #61706a; --border: #dfe6e3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Header with background image overlay */
+    header {
+      position: relative;
+      color: #fff;
+      padding: 24px 16px;
+      background:
+        linear-gradient(135deg, rgba(15, 63, 52, 0.90), rgba(20, 90, 74, 0.84)),
+        url("https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1400&q=70") center/cover no-repeat;
+      overflow: hidden;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; position: relative; z-index: 1; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand-box { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 50px; height: 50px; border-radius: 14px;
+      background: rgba(255,255,255,.16); backdrop-filter: blur(4px);
+      display: grid; place-items: center; font-size: 24px;
+    }
+    h1 { margin: 0; font-size: 22px; }
+    .sub { margin: 2px 0 0; font-size: 13px; opacity: .92; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 0; border-radius: 10px; padding: 10px 14px; font-size: 14px;
+      font-weight: 600; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-light { background: #fff; color: var(--brand-2); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #b91c1c; color: #fff; }
+
+    /* News Ticker (top of main) */
+    .ticker {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 12px; margin: 14px 0 10px; display: flex; align-items: center; gap: 10px; overflow: hidden;
+    }
+    .ticker-tag {
+      background: var(--brand); color: #fff; padding: 3px 9px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; flex: 0 0 auto;
+    }
+    .ticker-clip { overflow: hidden; white-space: nowrap; flex: 1; }
+    .ticker-run { display: inline-block; animation: runText 28s linear infinite; }
+    .ticker:hover .ticker-run { animation-play-state: paused; }
+    @keyframes runText { 0% { transform: translateX(0); } 100% { transform: translateX(50%); } }
+
+    /* FX Bar below news */
+    .fx-bar {
+      background: #0b2e26; color: #f1f7f5; border-radius: 12px;
+      padding: 10px 14px; font-size: 13px; margin: 0 0 14px;
+    }
+    .fx-inner { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .fx-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .fx-pill {
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.16);
+      padding: 4px 10px; border-radius: 999px; font-weight: 600;
+    }
+    .up { color: #86efac; } .down { color: #fca5a5; } .flat { color: #fde68a; }
+
+    .controls { display: grid; grid-template-columns: 1fr 240px; gap: 10px; margin: 12px 0 18px; }
+    @media (max-width: 680px) { .controls { grid-template-columns: 1fr; } }
+    input, select {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff; font-size: 14px; font-family: inherit;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 22px 0 10px; }
+    .section-head h2 { margin: 0; font-size: 18px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .row-scroll { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+
+    /* Card with background image support */
+    .card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      min-width: 275px;
+      max-width: 325px;
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .grid .card { max-width: none; min-width: 0; }
+    .card.has-bg {
+      color: #fff;
+      border-color: rgba(255,255,255,.22);
+      background-size: cover;
+      background-position: center;
+    }
+    .card.has-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11, 46, 38, 0.72), rgba(11, 46, 38, 0.90));
+      z-index: 0;
+    }
+    .card.has-bg > * { position: relative; z-index: 1; }
+    .card.has-bg p { color: #e5efe9; }
+    .card.has-bg .badge { background: rgba(255,255,255,.92); color: var(--brand-2); }
+
+    .thumb { height: 150px; border-radius: 10px; background: #e9eeec; display: grid; place-items: center; color: var(--muted); overflow: hidden; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .badge { align-self: flex-start; background: #e6f2ee; color: var(--brand-2); padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .card h3 { margin: 0; font-size: 15px; }
+    .card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .row-actions { display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap; }
+
+    .panel { display: none; background: #fff; border: 2px solid var(--brand); border-radius: 14px; padding: 16px; margin: 16px 0; }
+    .panel.open { display: block; }
+    .login-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .login-row input { max-width: 280px; }
+    .forms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
+    .form-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fafcfb; }
+    .form-box h3 { margin: 0 0 8px; font-size: 15px; }
+    .field { margin-top: 8px; }
+    .preview { width: 100%; max-height: 135px; object-fit: cover; border-radius: 8px; display: none; margin-top: 6px; border: 1px solid var(--border); }
+
+    .status-note { font-size: 12px; color: var(--brand-2); margin-top: 6px; min-height: 18px; }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      padding: 26px 14px;
+      color: #fff;
+      font-size: 13px;
+      background:
+        linear-gradient(180deg, rgba(15, 63, 52, 0.92), rgba(11, 46, 38, 0.96)),
+        url("https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=60") center/cover no-repeat;
+    }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap top-bar">
+      <div class="brand-box">
+        <div class="logo">🏠</div>
+        <div>
+          <h1>بنیاتنەر</h1>
+          <p class="sub">ڕێبەری وەستاکان — هەڵەبجە و دەورووبەری</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="openAccessBtn" class="btn btn-accent" type="button">نوێکردنەوە</button>
+        <button id="resetBtn" class="btn btn-light" type="button">دۆخی سەرەتا</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 1. News Ticker -->
+    <div id="newsTicker" class="ticker">
+      <span class="ticker-tag">هەواڵ</span>
+      <div class="ticker-clip"><div id="newsTickerRun" class="ticker-run"></div></div>
+    </div>
+
+    <!-- 2. FX Bar directly under news -->
+    <div class="fx-bar">
+      <div class="fx-inner">
+        <div id="fxPills" class="fx-pills"></div>
+        <span id="fxTime" style="color:#cfe2dc">دراو: ئامادە</span>
+      </div>
+    </div>
+
+    <!-- Access / Editor Panels -->
+    <section id="accessBox" class="panel">
+      <div class="login-row">
+        <input id="accessInput" type="password" placeholder="کۆدی چوونە ژوورەوە..." />
+        <button id="accessSubmitBtn" class="btn btn-accent" type="button">چوونە ژوورەوە</button>
+        <span id="accessMsg" class="muted"></span>
+      </div>
+    </section>
+
+    <section id="editorPanel" class="panel">
+      <div class="section-head" style="margin-top:0">
+        <h2>دەستکاری داتاکان</h2>
+        <button id="closeEditorBtn" class="btn btn-outline" type="button">داخستن</button>
+      </div>
+      <div id="saveStatus" class="status-note"></div>
+      <div class="forms-grid">
+        <form id="adForm" class="form-box">
+          <h3>زیادکردنی ڕیکلام</h3>
+          <div class="field"><input id="adTitle" placeholder="ناونیشانی ڕیکلام" required /></div>
+          <div class="field"><input id="adTicker" placeholder="دەقی شریتی جوڵاو" /></div>
+          <div class="field"><input id="adPhone" placeholder="ژمارەی مۆبایل" /></div>
+          <div class="field">
+            <label for="adFile">وێنەی ڕیکلام (بۆ باگراوند و کارت)</label>
+            <input id="adFile" type="file" accept="image/*" />
+            <img id="adPreview" class="preview" alt="پێشبینین" />
+          </div>
+          <div class="field"><input id="adUrl" placeholder="یان لینکی وێنە (ئارەزوومەندی)" /></div>
+          <div class="field"><button id="adBtn" class="btn btn-accent" type="submit">بڵاوکردنەوە</button></div>
+        </form>
+
+        <form id="contractorForm" class="form-box">
+          <h3>زیادکردنی وەستا</h3>
+          <div class="field"><input id="cName" placeholder="ناوی وەستا یان گرووپ" required /></div>
+          <div class="field"><input id="cSpecialty" placeholder="پسپۆڕی" required /></div>
+          <div class="field"><input id="cArea" placeholder="ناوچە" /></div>
+          <div class="field"><input id="cPhone" placeholder="ژمارەی مۆبایل" required /></div>
+          <div class="field">
+            <label for="cFile">وێنەی نموونەی کار (بۆ باگراوند و کارت)</label>
+            <input id="cFile" type="file" accept="image/*" />
+            <img id="cPreview" class="preview" alt="پێشبینین" />
+          </div>
+          <div class="field"><input id="cUrl" placeholder="یان لینکی وێنە (ئارەزوومەندی)" /></div>
+          <div class="field"><button id="cBtn" class="btn btn-accent" type="submit">بڵاوکردنەوە</button></div>
+        </form>
+
+        <form id="newsForm" class="form-box">
+          <h3>زیادکردنی هەواڵ</h3>
+          <div class="field"><input id="nTitle" placeholder="سەردێری هەواڵ" required /></div>
+          <div class="field"><input id="nSource" placeholder="سەرچاوە" /></div>
+          <div class="field"><input id="nUrl" placeholder="لینک (ئارەزوومەندی)" /></div>
+          <div class="field"><button id="nBtn" class="btn btn-accent" type="submit">بڵاوکردنەوە</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="controls">
+      <input id="searchInput" type="search" placeholder="گەڕان بە ناو، پسپۆڕی، یان ناونیشان..." />
+      <select id="specialtyFilter">
+        <option value="">هەموو پسپۆڕییەکان</option>
+        <option value="کناوف و سەقفی مەغریبی">کناوف و سەقفی مەغریبی</option>
+        <option value="پارکێت و زەوی">پارکێت و زەوی</option>
+        <option value="کارەبا و ڕووناکی">کارەبا و ڕووناکی</option>
+        <option value="بۆیاخ و دیکۆرات">بۆیاخ و دیکۆرات</option>
+        <option value="لولەکێشی و ئاو">لولەکێشی و ئاو</option>
+      </select>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>سەردێری هەواڵەکان</h2><span id="newsCount" class="muted">0 هەواڵ</span></div>
+      <div id="newsGrid" class="grid"></div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>ڕیکلامەکان</h2><span id="adsCount" class="muted">0 ڕیکلام</span></div>
+      <div id="adsGrid" class="grid"></div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>وەستاکان</h2><span id="contractorsCount" class="muted">0 وەستا</span></div>
+      <div id="contractorsRow" class="row-scroll"></div>
+    </section>
+  </main>
+
+  <footer id="footerStatus"><span class="dot"></span>بنیاتنەر — هەڵەبجە</footer>
+
+  <script>
+    const ACCESS_KEY = "hawkar1987";
+    const FALLBACK_NEWS = [
+      { id: "fn-1", title: "بازاڕی بیناسازی و دیکۆرات لە هەڵەبجە بەردەوامە", source: "خۆکار", url: "" },
+      { id: "fn-2", title: "چاودێریی بەردەوامی نرخی دراو و کەرەستەی سەقفی مەغریبی", source: "خۆکار", url: "" }
+    ];
+
+    const esc = (s = "") => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const setFooter = (msg, ok = true) => {
+      const el = document.getElementById("footerStatus");
+      if (el) el.innerHTML = `<span class="dot" style="background:${ok ? "#22c55e" : "#ef4444"}"></span>${esc(msg)}`;
+    };
+    const setSaveNote = (msg, isErr = false) => {
+      const el = document.getElementById("saveStatus");
+      if (el) { el.textContent = msg; el.style.color = isErr ? "#b91c1c" : "#145a4a"; }
+    };
+
+    let unlocked = false;
+    let dbRef = null;
+    let fsOps = null;
+    let state = { ads: [], contractors: [], news: [...FALLBACK_NEWS] };
+
+    /* UI Events */
+    const openAccessBtn = document.getElementById("openAccessBtn");
+    const accessBox = document.getElementById("accessBox");
+    const editorPanel = document.getElementById("editorPanel");
+    const accessInput = document.getElementById("accessInput");
+    const accessMsg = document.getElementById("accessMsg");
+
+    openAccessBtn.addEventListener("click", () => {
+      if (unlocked) return editorPanel.classList.toggle("open");
+      accessBox.classList.toggle("open");
+      accessInput.focus();
+    });
+
+    document.getElementById("accessSubmitBtn").addEventListener("click", () => {
+      if (accessInput.value === ACCESS_KEY) {
+        unlocked = true;
+        accessMsg.textContent = "";
+        accessBox.classList.remove("open");
+        editorPanel.classList.add("open");
+        renderAll();
+      } else {
+        accessMsg.textContent = "کۆدەکە هەڵەیە.";
+      }
+    });
+
+    document.getElementById("closeEditorBtn").addEventListener("click", () => {
+      unlocked = false;
+      editorPanel.classList.remove("open");
+      renderAll();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("specialtyFilter").value = "";
+      renderContractors();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderContractors);
+    document.getElementById("specialtyFilter").addEventListener("change", renderContractors);
+
+    /* Image Compression */
+    function compressFile(file, maxW = 680, q = 0.68) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve("");
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(img.width * scale));
+            c.height = Math.max(1, Math.round(img.height * scale));
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            const out = c.toDataURL("image/jpeg", q);
+            if (out.length > 880000) reject(new Error("قەبارەی وێنەکە زۆر گەورەیە؛ وێنەیەکی بچووکتر یان لینک بەکاربهێنە."));
+            else resolve(out);
+          };
+          img.onerror = () => reject(new Error("نەتوانرا وێنەکە بکرێتەوە."));
+          img.src = r.result;
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    function hookPreview(fileId, imgId) {
+      const f = document.getElementById(fileId);
+      const img = document.getElementById(imgId);
+      f.addEventListener("change", async () => {
+        const file = f.files?.[0];
+        if (!file) { img.style.display = "none"; img.src = ""; return; }
+        try { img.src = await compressFile(file); img.style.display = "block"; }
+        catch (e) { alert(e.message); f.value = ""; img.style.display = "none"; }
+      });
+    }
+    hookPreview("adFile", "adPreview");
+    hookPreview("cFile", "cPreview");
+
+    /* FX Rates + Automatic Change Indicator */
+    const FX_KEY = "bnyatner_fx_prev_v2";
+    function deltaHtml(now, prev, dec = 2) {
+      if (typeof prev !== "number" || !isFinite(prev) || prev === 0) return `<span class="flat">—</span>`;
+      const diff = now - prev;
+      const pct = (diff / prev) * 100;
+      if (Math.abs(diff) < (dec === 0 ? 1 : 0.0005)) return `<span class="flat">0%</span>`;
+      const cls = diff > 0 ? "up" : "down";
+      const sign = diff > 0 ? "+" : "";
+      return `<span class="${cls}">${diff > 0 ? "▲" : "▼"} ${sign}${diff.toFixed(dec)} (${sign}${pct.toFixed(2)}%)</span>`;
+    }
+
+    function renderFx(rates) {
+      let prev = {};
+      try { prev = JSON.parse(localStorage.getItem(FX_KEY) || "{}"); } catch {}
+      const pills = [
+        `USD/IQD: <strong>${Math.round(rates.usdToIqd).toLocaleString()}</strong> ${deltaHtml(rates.usdToIqd, prev.usdToIqd, 0)}`,
+        `EUR/USD: <strong>${rates.eurToUsd.toFixed(3)}</strong> ${deltaHtml(rates.eurToUsd, prev.eurToUsd, 3)}`,
+        `GBP/USD: <strong>${rates.gbpToUsd.toFixed(3)}</strong> ${deltaHtml(rates.gbpToUsd, prev.gbpToUsd, 3)}`,
+        `USD/TRY: <strong>${rates.usdToTry.toFixed(2)}</strong> ${deltaHtml(rates.usdToTry, prev.usdToTry, 2)}`
+      ];
+      document.getElementById("fxPills").innerHTML = pills.map(p => `<span class="fx-pill">${p}</span>`).join("");
+      try { localStorage.setItem(FX_KEY, JSON.stringify(rates)); } catch {}
+    }
+
+    async function fetchFx() {
+      const timeEl = document.getElementById("fxTime");
+      try {
+        const res = await fetch("https://api.frankfurter.app/latest?from=USD&to=IQD,EUR,GBP,TRY");
+        if (!res.ok) throw new Error();
+        const j = await res.json();
+        const r = j.rates || {};
+        renderFx({
+          usdToIqd: Number(r.IQD || 1310),
+          eurToUsd: r.EUR ? 1 / Number(r.EUR) : 1.08,
+          gbpToUsd: r.GBP ? 1 / Number(r.GBP) : 1.27,
+          usdToTry: Number(r.TRY || 35)
+        });
+        timeEl.textContent = "نوێکرایەوە: " + new Date().toLocaleTimeString("ckb-IQ", { hour: "2-digit", minute: "2-digit" });
+      } catch {
+        renderFx({ usdToIqd: 1310, eurToUsd: 1.08, gbpToUsd: 1.27, usdToTry: 35 });
+        timeEl.textContent = "نرخی یەدەگ";
+      }
+    }
+    fetchFx();
+    setInterval(fetchFx, 300000);
+
+    /* Automatic News + Firestore Sync */
+    function mergeNews(cloudNews) {
+      const byId = new Map();
+      [...FALLBACK_NEWS, ...cloudNews].forEach(n => byId.set(n.id, n));
+      return [...byId.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    async function fetchAutoNews() {
+      try {
+        const url = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent("https://news.google.com/rss/search?q=%D9%87%D9%87%E2%80%8C%D9%84%DB%95%D8%A8%D8%AC%DB%95+%DB%8C%D8%A7%D9%86+%D8%AF%DB%86%D9%84%D8%A7%D8%B1+%D8%B9%DB%8C%D8%B1%D8%A7%D9%82&hl=ckb&gl=IQ&ceid=IQ:ckb");
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        const items = (data.items || []).slice(0, 6).map((it, idx) => ({
+          id: "auto-" + idx,
+          title: it.title || "هەواڵ",
+          source: "خۆکار",
+          url: it.link || "",
+          createdAt: Date.now() - idx * 1000
+        }));
+        if (items.length) {
+          state.news = mergeNews([...items, ...state.news.filter(n => !String(n.id).startsWith("auto-"))]);
+          renderNews();
+        }
+      } catch {}
+    }
+    fetchAutoNews();
+    setInterval(fetchAutoNews, 10 * 60 * 1000);
+
+    /* Renderers */
+    function renderNews() {
+      const items = mergeNews(state.news);
+      document.getElementById("newsCount").textContent = `${items.length} هەواڵ`;
+      const line = items.map(n => `📰 ${esc(n.title)}${n.source ? ` (${esc(n.source)})` : ""}`).join("   •   ");
+      document.getElementById("newsTickerRun").innerHTML = `${line}   •   ${line}`;
+      document.getElementById("newsGrid").innerHTML = items.map(n => `
+        <div class="card">
+          <p>${esc(n.source || "هەواڵ")}</p>
+          <h3>${esc(n.title)}</h3>
+          <div class="row-actions">
+            ${n.url ? `<a class="btn btn-outline" target="_blank" rel="noopener" href="${esc(n.url)}">کردنەوە</a>` : ""}
+            ${unlocked && dbRef && !String(n.id).startsWith("fn-") && !String(n.id).startsWith("auto-")
+              ? `<button class="btn btn-danger" type="button" onclick="window.removeDoc('news','${esc(n.id)}')">سڕینەوە</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAds() {
+      document.getElementById("adsCount").textContent = `${state.ads.length} ڕیکلام`;
+      document.getElementById("adsGrid").innerHTML = state.ads.length ? state.ads.map(a => {
+        const bgStyle = a.image ? `style="background-image:url('${esc(a.image)}')"` : "";
+        return `
+          <div class="card ${a.image ? "has-bg" : ""}" ${bgStyle}>
+            ${a.image ? `<div class="thumb"><img src="${esc(a.image)}" alt="${esc(a.title)}"></div>` : ""}
+            <h3>${esc(a.title)}</h3>
+            ${a.ticker ? `<p>${esc(a.ticker)}</p>` : ""}
+            <div class="row-actions">
+              ${a.phone ? `<a class="btn btn-outline" href="tel:${esc(a.phone)}">${esc(a.phone)}</a>` : ""}
+              ${unlocked && dbRef ? `<button class="btn btn-danger" type="button" onclick="window.removeDoc('ads','${esc(a.id)}')">سڕینەوە</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("") : `<p class="muted">هیچ ڕیکلامێک تۆمار نەکراوە.</p>`;
+    }
+
+    function renderContractors() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const spec = document.getElementById("specialtyFilter").value;
+      const list = state.contractors.filter(c => (!spec || c.specialty === spec) && (!q || `${c.name} ${c.specialty} ${c.area} ${c.phone}`.toLowerCase().includes(q)));
+      document.getElementById("contractorsCount").textContent = `${list.length} وەستا`;
+      document.getElementById("contractorsRow").innerHTML = list.length ? list.map(c => {
+        const p = (c.phone || "").replace(/\s+/g, "");
+        const wa = p.startsWith("0") ? "964" + p.slice(1) : p;
+        const bgStyle = c.image ? `style="background-image:url('${esc(c.image)}')"` : "";
+        return `
+          <div class="card ${c.image ? "has-bg" : ""}" ${bgStyle}>
+            <div class="thumb">${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.name)}">` : "نموونەی کار"}</div>
+            ${c.specialty ? `<span class="badge">${esc(c.specialty)}</span>` : ""}
+            <h3>${esc(c.name)}</h3>
+            ${c.area ? `<p>${esc(c.area)}</p>` : ""}
+            ${c.phone ? `<p>${esc(c.phone)}</p>` : ""}
+            <div class="row-actions">
+              ${wa ? `<a class="btn btn-accent" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">واتسئاپ</a>` : ""}
+              ${p ? `<a class="btn btn-outline" href="tel:${esc(p)}">پەیوەندی</a>` : ""}
+              ${unlocked && dbRef ? `<button class="btn btn-danger" type="button" onclick="window.removeDoc('contractors','${esc(c.id)}')">سڕینەوە</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("") : `<p class="muted">هیچ وەستایەک نەدۆزرایەوە.</p>`;
+    }
+
+    function renderAll() { renderNews(); renderAds(); renderContractors(); }
+    renderAll();
+
+    /* Form handlers with explicit error reporting */
+    document.getElementById("newsForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!unlocked || !dbRef || !fsOps) return setSaveNote("پێشتر بچۆ ژوورەوە و دڵنیابە لە بەستنەوەی سحاب.", true);
+      setSaveNote("خەریکی بڵاوکردنەوەی هەواڵە...");
+      try {
+        const id = "n-" + Date.now();
+        await fsOps.setDoc(fsOps.doc(dbRef, "news", id), { id, title: nTitle.value.trim(), source: nSource.value.trim(), url: nUrl.value.trim(), createdAt: Date.now() });
+        e.target.reset();
+        setSaveNote("هەواڵ بە سەرکەوتوویی بڵاو کرایەوە.");
+      } catch (err) {
+        setSaveNote("هەڵە لە بڵاوکردنەوە: " + (err.code || err.message), true);
+      }
+    });
+
+    document.getElementById("adForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!unlocked || !dbRef || !fsOps) return setSaveNote("پێشتر بچۆ ژوورەوە و دڵنیابە لە بەستنەوەی سحاب.", true);
+      setSaveNote("خەریکی بڵاوکردنەوەی ڕیکلامە...");
+      try {
+        const f = document.getElementById("adFile").files?.[0];
+        const image = f ? await compressFile(f) : document.getElementById("adUrl").value.trim();
+        const id = "ad-" + Date.now();
+        await fsOps.setDoc(fsOps.doc(dbRef, "ads", id), { id, title: adTitle.value.trim(), ticker: adTicker.value.trim(), phone: adPhone.value.trim(), image, createdAt: Date.now() });
+        e.target.reset(); adPreview.style.display = "none"; adPreview.src = "";
+        setSaveNote("ڕیکلام بە سەرکەوتوویی بڵاو کرایەوە.");
+      } catch (err) {
+        setSaveNote("هەڵە لە بڵاوکردنەوە: " + (err.code || err.message), true);
+      }
+    });
+
+    document.getElementById("contractorForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!unlocked || !dbRef || !fsOps) return setSaveNote("پێشتر بچۆ ژوورەوە و دڵنیابە لە بەستنەوەی سحاب.", true);
+      setSaveNote("خەریکی بڵاوکردنەوەی وەستایە...");
+      try {
+        const f = document.getElementById("cFile").files?.[0];
+        const image = f ? await compressFile(f) : document.getElementById("cUrl").value.trim();
+        const id = "c-" + Date.now();
+        await fsOps.setDoc(fsOps.doc(dbRef, "contractors", id), { id, name: cName.value.trim(), specialty: cSpecialty.value.trim(), area: cArea.value.trim(), phone: cPhone.value.trim(), image, createdAt: Date.now() });
+        e.target.reset(); cPreview.style.display = "none"; cPreview.src = "";
+        setSaveNote("وەستا بە سەرکەوتوویی بڵاو کرایەوە.");
+      } catch (err) {
+        setSaveNote("هەڵە لە بڵاوکردنەوە: " + (err.code || err.message), true);
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "PASTE_FULL_API_KEY_HERE",
+      authDomain: "wastakany-halabja.firebaseapp.com",
+      databaseURL: "https://wastakany-halabja-default-rtdb.firebaseio.com",
+      projectId: "wastakany-halabja",
+      storageBucket: "wastakany-halabja.appspot.com",
+      messagingSenderId: "944259662490",
+      appId: "1:944259662490:web:fc1488eeb6f23a51bf1523"
+    };
+
+    if (firebaseConfig.apiKey.startsWith("PASTE_")) {
+      setFooter("apiKey هێشتا نەخراوەتە ناو index.html", false);
+    } else {
+      const db = getFirestore(initializeApp(firebaseConfig));
+      dbRef = db;
+      fsOps = { doc, setDoc, deleteDoc };
+      setFooter("بنیاتنەر — هەڵەبجە (پەیوەست بە سحاب)", true);
+
+      onSnapshot(collection(db, "news"), s => {
+        const docs = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        state.news = mergeNews([...docs, ...state.news.filter(n => String(n.id).startsWith("auto-"))]);
+        renderNews();
+      }, e => setFooter("هەڵەی هەواڵ: " + (e.code || e.message), false));
+
+      onSnapshot(collection(db, "ads"), s => {
+        state.ads = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAds();
+      }, e => setFooter("هەڵەی ڕیکلام: " + (e.code || e.message), false));
+
+      onSnapshot(collection(db, "contractors"), s => {
+        state.contractors = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderContractors();
+      }, e => setFooter("هەڵەی وەستا: " + (e.code || e.message), false));
+
+      window.removeDoc = async (col, id) => {
+        if (!unlocked) return;
+        try { await deleteDoc(doc(db, col, id)); setSaveNote("سڕایەوە."); }
+        catch (err) { setSaveNote("هەڵە لە سڕینەوە: " + (err.code || err.message), true); }
+      };
+    }
+  </script>
+</body>
+</html>
