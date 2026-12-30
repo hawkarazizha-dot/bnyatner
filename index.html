@@ -1,1 +1,867 @@
-ھھھھھ
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بنیاتنەر — هەڵەبجە</title>
+  <style>
+    :root {
+      --brand: #145a4a; --brand-2: #0f3f34; --accent: #d99b26;
+      --bg: #f3f5f4; --card: #fff; --text: #1b2421; --muted: #61706a; --border: #dfe6e3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      position: relative;
+      color: #fff;
+      padding: 24px 16px;
+      background:
+        linear-gradient(135deg, rgba(15, 63, 52, 0.88), rgba(20, 90, 74, 0.82)),
+        url("https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1400&q=70") center/cover no-repeat;
+      overflow: hidden;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; position: relative; z-index: 1; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand-box { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: rgba(255,255,255,.16); backdrop-filter: blur(4px);
+      display: grid; place-items: center; font-size: 24px;
+      cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    h1 { margin: 0; font-size: 22px; cursor: pointer; user-select: none; }
+    .sub { margin: 2px 0 0; font-size: 13px; opacity: .92; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .visit-pill {
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.28);
+      color: #fff; padding: 9px 13px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn {
+      border: 0; border-radius: 10px; padding: 10px 14px; font-size: 14px;
+      font-weight: 600; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      touch-action: manipulation; -webkit-tap-highlight-color: rgba(217, 155, 38, 0.28);
+      user-select: none; position: relative; z-index: 2;
+    }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-light { background: #fff; color: var(--brand-2); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #b91c1c; color: #fff; }
+    .weather-panel {
+      display: none; background: #fff; border: 2px solid var(--brand);
+      border-radius: 14px; padding: 16px; margin: 14px 0;
+    }
+    .weather-panel.open { display: block; }
+    .weather-cities {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px; margin-top: 12px;
+    }
+    .w-card { background: #f3f7f5; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .w-card.featured { background: #e6f2ee; border-color: var(--brand); }
+    .w-city { font-weight: 700; font-size: 15px; color: var(--brand-2); margin-bottom: 4px; }
+    .w-temp { font-size: 24px; font-weight: 800; color: #0b2e26; }
+    .w-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .ticker {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 12px; margin: 14px 0 10px; display: flex; align-items: center; gap: 10px; overflow: hidden;
+    }
+    .ticker-tag {
+      background: var(--brand); color: #fff; padding: 3px 9px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; flex: 0 0 auto;
+    }
+    .ticker-clip { overflow: hidden; white-space: nowrap; flex: 1; }
+    .ticker-run { display: inline-block; animation: runText 34s linear infinite; font-weight: 600; }
+    .ticker:hover .ticker-run { animation-play-state: paused; }
+    @keyframes runText { 0% { transform: translateX(0); } 100% { transform: translateX(50%); } }
+    .fx-bar {
+      background: #0b2e26; color: #f1f7f5; border-radius: 12px;
+      padding: 10px 14px; font-size: 13px; margin: 0 0 14px;
+    }
+    .fx-inner { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .fx-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .fx-pill {
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.16);
+      padding: 4px 10px; border-radius: 999px; font-weight: 600;
+    }
+    .controls { display: grid; grid-template-columns: 1fr 240px; gap: 10px; margin: 12px 0 18px; }
+    @media (max-width: 680px) { .controls { grid-template-columns: 1fr; } }
+    input, select {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff; font-size: 14px; font-family: inherit;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 22px 0 10px; flex-wrap: wrap; gap: 8px; }
+    .section-head h2 { margin: 0; font-size: 18px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .row-scroll { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+    .card {
+      position: relative; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; min-width: 275px; max-width: 325px;
+      flex: 0 0 auto; scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; overflow: hidden;
+    }
+    .grid .card { max-width: none; min-width: 0; }
+    .card.has-bg {
+      color: #fff; border-color: rgba(255,255,255,.22);
+      background-size: cover; background-position: center;
+    }
+    .card.has-bg::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(11, 46, 38, 0.72), rgba(11, 46, 38, 0.90));
+      z-index: 0;
+    }
+    .card.has-bg > * { position: relative; z-index: 1; }
+    .card.has-bg p { color: #e5efe9; }
+    .card.has-bg .badge { background: rgba(255,255,255,.92); color: var(--brand-2); }
+    .thumb { height: 150px; border-radius: 10px; background: #e9eeec; display: grid; place-items: center; color: var(--muted); overflow: hidden; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .badge { align-self: flex-start; background: #e6f2ee; color: var(--brand-2); padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .card h3 { margin: 0; font-size: 15px; }
+    .card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .row-actions { display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap; }
+    .ad-marquee { overflow: hidden; white-space: nowrap; border-radius: 8px; background: rgba(217,155,38,.14); padding: 5px 8px; }
+    .ad-marquee span { display: inline-block; animation: adRun 14s linear infinite; font-weight: 600; font-size: 13px; }
+    @keyframes adRun { 0% { transform: translateX(0); } 100% { transform: translateX(60%); } }
+    .panel { display: none; background: #fff; border: 2px solid var(--brand); border-radius: 14px; padding: 16px; margin: 16px 0; }
+    .panel.open { display: block; }
+    .login-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .login-row input { max-width: 280px; }
+    .forms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 12px; }
+    .form-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fafcfb; }
+    .form-box h3 { margin: 0 0 8px; font-size: 15px; }
+    .field { margin-top: 8px; }
+    .preview { width: 100%; max-height: 135px; object-fit: cover; border-radius: 8px; display: none; margin-top: 6px; border: 1px solid var(--border); }
+    .status-note { font-size: 12px; color: var(--brand-2); margin-top: 6px; min-height: 18px; font-weight: 600; }
+    .headline-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .headline-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; font-size: 12px;
+    }
+    footer {
+      margin-top: 28px; text-align: center; padding: 26px 14px; color: #fff; font-size: 13px;
+      cursor: pointer; user-select: none;
+      background:
+        linear-gradient(180deg, rgba(15, 63, 52, 0.92), rgba(11, 46, 38, 0.96)),
+        url("https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=60") center/cover no-repeat;
+    }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <header id="siteHeader">
+    <div class="wrap top-bar">
+      <div class="brand-box">
+        <div id="secretLogo" class="logo" title="٥ جار لێبدە بۆ ئەدمین">🏠</div>
+        <div>
+          <h1 id="secretTitle">بنیاتنەر</h1>
+          <p class="sub">ڕێبەری وەستاکان — هەڵەبجە و دەورووبەری</p>
+        </div>
+      </div>
+      <div class="actions">
+        <span id="visitCount" class="visit-pill">👁️ سەردانکەر: 0</span>
+        <button id="weatherBtn" class="btn btn-light" type="button">🌤️ کەشوهەوای کوردستان</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="weatherPanel" class="weather-panel">
+      <div class="section-head" style="margin-top:0">
+        <h2>کەشوهەوای هەڵەبجە و شارەکانی کوردستان</h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="refreshWeatherBtn" class="btn btn-outline" type="button">نوێکردنەوە</button>
+          <button id="closeWeatherBtn" class="btn btn-outline" type="button">داخستن</button>
+        </div>
+      </div>
+      <div id="weatherUpdated" class="muted">بارکردنی کەشوهەوا...</div>
+      <div id="weatherGrid" class="weather-cities"></div>
+    </section>
+
+    <div id="newsTicker" class="ticker">
+      <span class="ticker-tag">مانشێتی هەواڵ</span>
+      <div class="ticker-clip"><div id="newsTickerRun" class="ticker-run">هێنانی مانشێتە کوردییەکانی ڕۆژ...</div></div>
+    </div>
+
+    <div class="fx-bar">
+      <div class="fx-inner">
+        <div id="fxPills" class="fx-pills"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button id="refreshFxBtn" class="btn btn-outline" style="padding:5px 10px;font-size:12px" type="button">نوێکردنەوەی نرخ</button>
+          <span id="fxTime" style="color:#cfe2dc">دراو: چاوەڕوان</span>
+        </div>
+      </div>
+    </div>
+
+    <section id="accessBox" class="panel">
+      <div class="login-row">
+        <input id="accessInput" type="password" placeholder="کۆدی ئەدمین..." />
+        <button id="accessSubmitBtn" class="btn btn-accent" type="button">چوونە ژوورەوە</button>
+        <span id="accessMsg" class="muted"></span>
+      </div>
+    </section>
+
+    <section id="editorPanel" class="panel">
+      <div class="section-head" style="margin-top:0">
+        <h2>پانێڵی ئەدمین</h2>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button id="retryNewsBtn" class="btn btn-outline" type="button">نوێکردنەوەی مانشێت</button>
+          <button id="closeEditorBtn" class="btn btn-outline" type="button">داخستن</button>
+        </div>
+      </div>
+      <div id="saveStatus" class="status-note"></div>
+      <div class="forms-grid">
+        <form id="bgForm" class="form-box">
+          <h3>باگراوندی هێدەر و فۆتەر و ماڵپەڕ</h3>
+          <div class="field">
+            <label for="bgFile">بارکردنی وێنەی باگراوند لە مۆبایل</label>
+            <input id="bgFile" type="file" accept="image/*" />
+            <img id="bgPreview" class="preview" alt="پێشبینینی باگراوند" />
+          </div>
+          <div class="field"><input id="bgUrl" placeholder="یان لینکی وێنەی باگراوند" /></div>
+          <div class="field"><button class="btn btn-accent" type="submit">جێگیرکردنی باگراوند</button></div>
+        </form>
+
+        <form id="fxForm" class="form-box">
+          <h3>نرخی دراوی ڕۆژ (بازاڕی ناوخۆیی)</h3>
+          <div class="field"><input id="usd100Input" type="number" placeholder="١٠٠ دۆلار بە دینار" required /></div>
+          <div class="field"><input id="eur100Input" type="number" placeholder="١٠٠ یۆرۆ بە دینار" required /></div>
+          <div class="field"><input id="gbp100Input" type="number" placeholder="١٠٠ پاوەن بە دینار" required /></div>
+          <div class="field" style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-accent" type="submit">پاشەکەوتکردن</button>
+            <button id="clearFxManualBtn" class="btn btn-outline" type="button">گەڕانەوە بۆ ئۆنلاین</button>
+          </div>
+        </form>
+
+        <form id="adForm" class="form-box">
+          <h3>زیادکردنی ڕیکلام (نووسینی جوڵاو + وێنە)</h3>
+          <div class="field"><input id="adTitle" placeholder="ناونیشانی ڕیکلام" required /></div>
+          <div class="field"><input id="adTicker" placeholder="دەقی جوڵاوی ڕیکلام" required /></div>
+          <div class="field"><input id="adPhone" placeholder="ژمارەی تەلەفۆن" /></div>
+          <div class="field">
+            <label for="adFile">بارکردنی وێنەی ڕیکلام</label>
+            <input id="adFile" type="file" accept="image/*" />
+            <img id="adPreview" class="preview" alt="پێشبینین" />
+          </div>
+          <div class="field"><input id="adUrl" placeholder="یان لینکی وێنە" /></div>
+          <div class="field"><button class="btn btn-accent" type="submit">بڵاوکردنەوە</button></div>
+        </form>
+
+        <form id="contractorForm" class="form-box">
+          <h3>زیادکردن / دەستکاریی وەستا</h3>
+          <div class="field"><input id="cName" placeholder="ناوی وەستا" required /></div>
+          <div class="field"><input id="cSpecialty" placeholder="پسپۆڕی" required /></div>
+          <div class="field"><input id="cArea" placeholder="ناونیشانی وەستا" required /></div>
+          <div class="field"><input id="cPhone" placeholder="ژمارەی تەلەفۆن" required /></div>
+          <div class="field">
+            <label for="cFile">بارکردنی وێنەی کار</label>
+            <input id="cFile" type="file" accept="image/*" />
+            <img id="cPreview" class="preview" alt="پێشبینین" />
+          </div>
+          <div class="field"><input id="cUrl" placeholder="یان لینکی وێنەی کار (ئارەزوومەندی)" /></div>
+          <div class="field" style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="cSubmitBtn" class="btn btn-accent" type="submit">بڵاوکردنەوە</button>
+            <button id="cCancelEditBtn" class="btn btn-outline" type="button">پاککردنەوە</button>
+          </div>
+        </form>
+
+        <form id="newsForm" class="form-box">
+          <h3>زیادکردنی مانشێتی دەستی (بۆ سەردێڕ)</h3>
+          <div class="field"><input id="nTitle" placeholder="مانشێتی هەواڵ..." required /></div>
+          <div class="field"><button class="btn btn-accent" type="submit">زیادکردنی مانشێت</button></div>
+          <div id="adminHeadlinesList" class="headline-list"></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="controls">
+      <input id="searchInput" type="search" placeholder="گەڕان بە ناو، پسپۆڕی، یان ناونیشان..." />
+      <select id="specialtyFilter">
+        <option value="">هەموو پسپۆڕییەکان</option>
+        <option value="کناوف و سەقفی مەغریبی">کناوف و سەقفی مەغریبی</option>
+        <option value="پارکێت و زەوی">پارکێت و زەوی</option>
+        <option value="کارەبا و ڕووناکی">کارەبا و ڕووناکی</option>
+        <option value="بۆیاخ و دیکۆرات">بۆیاخ و دیکۆرات</option>
+        <option value="لولەکێشی و ئاو">لولەکێشی و ئاو</option>
+      </select>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>ڕیکلامەکان</h2><span id="adsCount" class="muted">0 ڕیکلام</span></div>
+      <div id="adsGrid" class="grid"></div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>وەستاکان</h2><span id="contractorsCount" class="muted">0 وەستا</span></div>
+      <div id="contractorsRow" class="row-scroll"></div>
+    </section>
+  </main>
+
+  <footer id="footerStatus"><span class="dot"></span>بنیاتنەر — هەڵەبجە</footer>
+
+  <script>
+    const NEWS_WORKER_URL = "https://bnyatner-news.workers.dev";
+    const WORKER_SYNC_KEY = "";
+    const ACCESS_KEY = "hawkar1987";
+    const STORAGE_KEY = "bnyatner_v19_data";
+    const FX_MANUAL_KEY = "bnyatner_v19_fx_manual";
+    const VISIT_KEY = "bnyatner_v19_visits";
+    const DEFAULT_BG = "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1400&q=70";
+
+    const esc = (s = "") => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const setSaveNote = (msg, isErr = false) => {
+      const el = document.getElementById("saveStatus");
+      if (el) { el.textContent = msg; el.style.color = isErr ? "#b91c1c" : "#145a4a"; }
+    };
+
+    function renderVisitBadge(count) {
+      document.getElementById("visitCount").textContent = `👁️ سەردانکەر: ${Number(count || 0).toLocaleString()}`;
+    }
+
+    async function initVisitorCounter() {
+      let localCount = 0;
+      try {
+        localCount = (Number(localStorage.getItem(VISIT_KEY) || "0") || 0) + 1;
+        localStorage.setItem(VISIT_KEY, String(localCount));
+      } catch { localCount = 1; }
+      renderVisitBadge(localCount);
+
+      if (!NEWS_WORKER_URL) return;
+      try {
+        const sessionKey = "bnyatner_visit_counted_" + new Date().toISOString().slice(0, 10);
+        const alreadyCounted = sessionStorage.getItem(sessionKey) === "1";
+        const r = await fetch(NEWS_WORKER_URL + (alreadyCounted ? "/visits" : "/visit"), {
+          method: alreadyCounted ? "GET" : "POST",
+          cache: "no-store"
+        });
+        if (r.ok) {
+          const j = await r.json();
+          if (typeof j.visits === "number") {
+            sessionStorage.setItem(sessionKey, "1");
+            renderVisitBadge(j.visits);
+          }
+        }
+      } catch {}
+    }
+    initVisitorCounter();
+
+    let unlocked = false;
+    let state = {
+      bg: DEFAULT_BG,
+      ads: [],
+      contractors: [
+        { id: "demo-1", name: "وەستا هاوکار — دیکۆرات", specialty: "کناوف و سەقفی مەغریبی", area: "هەڵەبجە — گەڕەکی شەهیدان", phone: "07700000000", image: "" }
+      ],
+      headlines: []
+    };
+    let onlineHeadlines = [];
+
+    function applySiteBackground(url) {
+      const imgUrl = url || DEFAULT_BG;
+      document.body.style.backgroundImage = `linear-gradient(180deg, rgba(11, 46, 38, 0.36), rgba(11, 46, 38, 0.56)), url('${imgUrl}')`;
+      document.body.style.backgroundSize = "cover";
+      document.body.style.backgroundAttachment = "fixed";
+      document.getElementById("siteHeader").style.backgroundImage =
+        `linear-gradient(135deg, rgba(15, 63, 52, 0.45), rgba(20, 90, 74, 0.38)), url('${imgUrl}')`;
+      document.getElementById("footerStatus").style.backgroundImage =
+        `linear-gradient(180deg, rgba(15, 63, 52, 0.55), rgba(11, 46, 38, 0.72)), url('${imgUrl}')`;
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (raw && typeof raw === "object") {
+          state.bg = raw.bg || DEFAULT_BG;
+          if (Array.isArray(raw.ads)) state.ads = raw.ads;
+          if (Array.isArray(raw.contractors) && raw.contractors.length) state.contractors = raw.contractors;
+          if (Array.isArray(raw.headlines)) state.headlines = raw.headlines;
+        }
+      } catch {}
+    }
+
+    async function syncStateToWorker() {
+      if (!NEWS_WORKER_URL) return;
+      if (!WORKER_SYNC_KEY) {
+        setSaveNote("لە براوزەر پاشەکەوت کرا؛ بۆ بڵاوبوونەوە بۆ گشتی WORKER_SYNC_KEY پڕ بکە.", true);
+        return;
+      }
+      try {
+        const payload = {
+          bg: state.bg,
+          ads: state.ads,
+          contractors: state.contractors,
+          news: state.headlines.map(h => ({ id: h.id, title: h.title, manual: true }))
+        };
+        const r = await fetch(NEWS_WORKER_URL + "/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-admin-key": WORKER_SYNC_KEY },
+          body: JSON.stringify(payload)
+        });
+        if (!r.ok) {
+          setSaveNote(`هەڵەی سێرڤەر (${r.status})؛ داتاکە تەنها لە براوزەر پاشەکەوت کرا.`, true);
+        } else {
+          setSaveNote("بڵاو کرایەوە بۆ گشتی (لە Cloudflare KV پاشەکەوت کرا).");
+        }
+      } catch {
+        setSaveNote("پەیوەندی بە سێرڤەرەوە نەبوو؛ داتاکە لە براوزەر پاشەکەوت کرا.", true);
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          bg: state.bg, ads: state.ads, contractors: state.contractors, headlines: state.headlines
+        }));
+      } catch {
+        setSaveNote("بیرگەی براوزەر پڕ بووە، تکایە وێنەی بچووکتر بەکاربهێنە.", true);
+      }
+      syncStateToWorker();
+    }
+
+    async function loadSharedStateFromWorker() {
+      if (!NEWS_WORKER_URL) return;
+      try {
+        const r = await fetch(NEWS_WORKER_URL + "/state?t=" + Date.now(), { cache: "no-store" });
+        if (!r.ok) return;
+        const j = await r.json();
+        if (!j || typeof j !== "object") return;
+        if (j.bg) { state.bg = j.bg; applySiteBackground(state.bg); }
+        if (Array.isArray(j.ads)) state.ads = j.ads;
+        if (Array.isArray(j.contractors) && j.contractors.length) state.contractors = j.contractors;
+        if (Array.isArray(j.news)) {
+          state.headlines = j.news.map((n, i) => ({
+            id: n.id || `h-${i}`,
+            title: String(typeof n === "string" ? n : (n.title || "")).trim()
+          })).filter(h => h.title);
+        }
+        renderAll();
+      } catch {}
+    }
+
+    loadLocalState();
+    applySiteBackground(state.bg);
+    loadSharedStateFromWorker();
+
+    const accessBox = document.getElementById("accessBox");
+    const editorPanel = document.getElementById("editorPanel");
+    const accessInput = document.getElementById("accessInput");
+    const accessMsg = document.getElementById("accessMsg");
+    let tapCount = 0, tapTimer = null;
+
+    function triggerSecretTap() {
+      tapCount += 1; clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1800);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        if (unlocked) return editorPanel.classList.toggle("open");
+        accessBox.classList.toggle("open");
+        accessInput.focus();
+      }
+    }
+    document.getElementById("secretLogo").addEventListener("click", triggerSecretTap);
+    document.getElementById("secretTitle").addEventListener("click", triggerSecretTap);
+    document.getElementById("footerStatus").addEventListener("click", triggerSecretTap);
+
+    document.getElementById("accessSubmitBtn").addEventListener("click", () => {
+      if (accessInput.value === ACCESS_KEY) {
+        unlocked = true; accessMsg.textContent = "";
+        accessBox.classList.remove("open"); editorPanel.classList.add("open");
+        renderAll();
+      } else accessMsg.textContent = "کۆدەکە هەڵەیە.";
+    });
+    document.getElementById("closeEditorBtn").addEventListener("click", () => {
+      unlocked = false; editorPanel.classList.remove("open"); renderAll();
+    });
+
+    const KURDISTAN_CITIES = [
+      { name: "هەڵەبجە", lat: 35.1778, lon: 45.9861, featured: true },
+      { name: "سلێمانی", lat: 35.5575, lon: 45.4351 },
+      { name: "هەولێر", lat: 36.1911, lon: 44.0092 },
+      { name: "دهۆک", lat: 36.8671, lon: 42.9885 },
+      { name: "کەرکووک", lat: 35.4681, lon: 44.3922 },
+      { name: "زاخۆ", lat: 37.1436, lon: 42.6819 },
+      { name: "ڕانیە", lat: 36.2551, lon: 44.8824 },
+      { name: "کەلار", lat: 34.6285, lon: 45.3208 },
+      { name: "کۆیە", lat: 36.0829, lon: 44.6287 },
+      { name: "ئاکرێ", lat: 36.7372, lon: 43.8906 }
+    ];
+    function wmoKurdish(code) {
+      if (code === 0) return { label: "ساماڵ", icon: "☀️" };
+      if (code === 1 || code === 2) return { label: "نیمچە هەور", icon: "🌤️" };
+      if (code === 3) return { label: "هەور", icon: "☁️" };
+      if (code === 45 || code === 48) return { label: "تەمومژ", icon: "🌫️" };
+      if ([51,53,55,61,63,65,80,81,82].includes(code)) return { label: "باران", icon: "🌧️" };
+      if ([71,73,75,85,86].includes(code)) return { label: "بەفر", icon: "❄️" };
+      if ([95,96,99].includes(code)) return { label: "هەورەتریشقە", icon: "⛈️" };
+      return { label: "ئاسایی", icon: "🌡️" };
+    }
+    const weatherPanel = document.getElementById("weatherPanel");
+    const weatherGrid = document.getElementById("weatherGrid");
+    const weatherUpdated = document.getElementById("weatherUpdated");
+    async function loadKurdistanWeather() {
+      weatherUpdated.textContent = "هێنانی داتای کەشوهەوا...";
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${KURDISTAN_CITIES.map(c=>c.lat).join(",")}&longitude=${KURDISTAN_CITIES.map(c=>c.lon).join(",")}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto`;
+        const data = await (await fetch(url)).json();
+        const arr = Array.isArray(data) ? data : [data];
+        weatherGrid.innerHTML = KURDISTAN_CITIES.map((city, i) => {
+          const cur = arr[i]?.current || {};
+          const w = wmoKurdish(cur.weather_code);
+          return `<div class="w-card ${city.featured ? "featured" : ""}"><div class="w-city">${w.icon} ${city.name}</div><div class="w-temp">${Math.round(cur.temperature_2m ?? 0)}°C</div><div class="w-meta">${w.label} • شێ: ${cur.relative_humidity_2m ?? 0}%</div><div class="w-meta">با: ${Math.round(cur.wind_speed_10m ?? 0)} کم/کاتژمێر</div></div>`;
+        }).join("");
+        weatherUpdated.textContent = "دوایین نوێکردنەوە: " + new Date().toLocaleTimeString("ckb-IQ", { hour: "2-digit", minute: "2-digit" });
+      } catch { weatherUpdated.textContent = "لە ئێستادا هێنانی کەشوهەوا سەرکەوتوو نەبوو."; }
+    }
+    loadKurdistanWeather();
+    setInterval(loadKurdistanWeather, 900000);
+
+    function bindFastTap(el, fn) {
+      if (!el) return;
+      let locked = false;
+      const run = (e) => {
+        if (locked) return;
+        locked = true;
+        setTimeout(() => { locked = false; }, 260);
+        fn(e);
+      };
+      el.addEventListener("pointerup", run, { passive: true });
+      el.addEventListener("click", run);
+    }
+
+    bindFastTap(document.getElementById("weatherBtn"), () => {
+      const willOpen = !weatherPanel.classList.contains("open");
+      weatherPanel.classList.toggle("open", willOpen);
+      if (willOpen) loadKurdistanWeather();
+    });
+    bindFastTap(document.getElementById("refreshWeatherBtn"), loadKurdistanWeather);
+    bindFastTap(document.getElementById("closeWeatherBtn"), () => weatherPanel.classList.remove("open"));
+    bindFastTap(document.getElementById("refreshFxBtn"), fetchFx);
+
+    function compressFile(file, maxW = 720, q = 0.7) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve("");
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(img.width * scale));
+            c.height = Math.max(1, Math.round(img.height * scale));
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            const out = c.toDataURL("image/jpeg", q);
+            if (out.length > 1200000) reject(new Error("وێنەکە زۆر گەورەیە."));
+            else resolve(out);
+          };
+          img.onerror = () => reject(new Error("هەڵە لە کردنەوەی وێنە."));
+          img.src = r.result;
+        };
+        r.readAsDataURL(file);
+      });
+    }
+    function hookPreview(fileId, imgId) {
+      const f = document.getElementById(fileId), img = document.getElementById(imgId);
+      f.addEventListener("change", async () => {
+        const file = f.files?.[0];
+        if (!file) { img.style.display = "none"; img.src = ""; return; }
+        try { img.src = await compressFile(file); img.style.display = "block"; }
+        catch (e) { alert(e.message); f.value = ""; }
+      });
+    }
+    hookPreview("bgFile", "bgPreview"); hookPreview("adFile", "adPreview"); hookPreview("cFile", "cPreview");
+
+    const usd100Input = document.getElementById("usd100Input");
+    const eur100Input = document.getElementById("eur100Input");
+    const gbp100Input = document.getElementById("gbp100Input");
+
+    function renderFx(usd100, eur100, gbp100, label) {
+      document.getElementById("fxPills").innerHTML = [
+        `١٠٠ دۆلار = <strong>${Number(usd100).toLocaleString()}</strong> دینار`,
+        `١٠٠ یۆرۆ = <strong>${Number(eur100).toLocaleString()}</strong> دینار`,
+        `١٠٠ پاوەن = <strong>${Number(gbp100).toLocaleString()}</strong> دینار`
+      ].map(p => `<span class="fx-pill">${p}</span>`).join("");
+      document.getElementById("fxTime").textContent = label;
+    }
+    async function fetchFx() {
+      const manual = JSON.parse(localStorage.getItem(FX_MANUAL_KEY) || "null");
+      if (manual) {
+        usd100Input.value = manual.usd100; eur100Input.value = manual.eur100; gbp100Input.value = manual.gbp100;
+        renderFx(manual.usd100, manual.eur100, manual.gbp100, "نرخی ڕۆژ (بازاڕی ناوخۆیی)");
+        return;
+      }
+      const timeEl = document.getElementById("fxTime");
+      timeEl.textContent = "نوێکردنەوەی نرخ...";
+      try {
+        const j = await (await fetch("https://open.er-api.com/v6/latest/USD?t=" + Date.now())).json();
+        const r = j.rates || {};
+        const iqd = Number(r.IQD);
+        if (!iqd) throw new Error();
+        renderFx(
+          Math.round(iqd * 100),
+          Math.round((iqd / Number(r.EUR || 0.92)) * 100),
+          Math.round((iqd / Number(r.GBP || 0.79)) * 100),
+          "نرخی ڕۆژ (خۆکارانە): " + new Date().toLocaleTimeString("ckb-IQ", { hour: "2-digit", minute: "2-digit" })
+        );
+      } catch {
+        timeEl.textContent = "نرخی ڕۆژ بەردەست نەبوو — لە ئەدمین دایبنێ";
+      }
+    }
+    document.getElementById("fxForm").addEventListener("submit", e => {
+      e.preventDefault();
+      localStorage.setItem(FX_MANUAL_KEY, JSON.stringify({
+        usd100: +usd100Input.value, eur100: +eur100Input.value, gbp100: +gbp100Input.value
+      }));
+      fetchFx();
+      setSaveNote("نرخی ڕۆژی بازاڕ پاشەکەوت کرا.");
+    });
+    document.getElementById("clearFxManualBtn").addEventListener("click", () => {
+      localStorage.removeItem(FX_MANUAL_KEY);
+      fetchFx();
+      setSaveNote("گەڕایەوە سەر نرخی ئۆنلاین.");
+    });
+    fetchFx();
+    setInterval(fetchFx, 300000);
+
+    const isKurdish = s => /[ێۆڵڕژگچپڤە]/.test(s);
+    const isWeatherNoise = s => /(الطقس|طقس|درجات الحرارة|الأرصاد|كەشوهەوا|کەشوهەوا)/.test(s);
+
+    async function tryFetchRss(rssUrl) {
+      const endpoints = [
+        "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssUrl),
+        "https://api.allorigins.win/raw?url=" + encodeURIComponent(rssUrl)
+      ];
+      for (const ep of endpoints) {
+        try {
+          const r = await fetch(ep, { cache: "no-store" });
+          if (!r.ok) continue;
+          const txt = await r.text();
+          if (txt.trim().startsWith("{")) {
+            const j = JSON.parse(txt);
+            if (Array.isArray(j.items) && j.items.length) {
+              return j.items.map(it => ({ title: it.title, source: j.feed?.title || "RSS" }));
+            }
+          } else if (txt.includes("<item>")) {
+            const doc = new DOMParser().parseFromString(txt, "text/xml");
+            const items = [...doc.querySelectorAll("item")].map(el => ({
+              title: el.querySelector("title")?.textContent?.trim() || "",
+              source: doc.querySelector("channel > title")?.textContent?.trim() || "RSS"
+            }));
+            if (items.length) return items;
+          }
+        } catch {}
+      }
+      return [];
+    }
+
+    async function fetchOnlineKurdishHeadlines() {
+      const feeds = [
+        { url: "https://www.rudaw.net/sorani/rss", source: "ڕووداو" },
+        { url: "https://www.kurdistan24.net/ckb/rss", source: "کوردستان٢٤" }
+      ];
+      const list = [];
+      for (const f of feeds) {
+        const items = await tryFetchRss(f.url);
+        items.slice(0, 6).forEach(it => {
+          const clean = String(it.title || "").replace(/\s*-\s*[^-]+$/, "").trim();
+          if (clean && isKurdish(clean) && !isWeatherNoise(clean)) {
+            list.push(`${f.source}: ${clean}`);
+          }
+        });
+      }
+      if (list.length) onlineHeadlines = list.slice(0, 14);
+      renderHeadlinesTicker();
+    }
+    fetchOnlineKurdishHeadlines();
+    setInterval(fetchOnlineKurdishHeadlines, 600000);
+    bindFastTap(document.getElementById("retryNewsBtn"), fetchOnlineKurdishHeadlines);
+
+    function renderHeadlinesTicker() {
+      const runEl = document.getElementById("newsTickerRun");
+      const manual = state.headlines.map(h => h.title).filter(Boolean);
+      const combined = [...manual, ...onlineHeadlines];
+      if (!combined.length) {
+        runEl.textContent = "هیچ مانشێتێک تۆمار نەکراوە.";
+      } else {
+        const line = combined.map(t => `📰 ${esc(t)}`).join("   •   ");
+        runEl.innerHTML = `${line}   •   ${line}`;
+      }
+
+      const adminListEl = document.getElementById("adminHeadlinesList");
+      if (adminListEl) {
+        adminListEl.innerHTML = state.headlines.map(h => `
+          <div class="headline-item">
+            <span>${esc(h.title)}</span>
+            <button class="btn btn-danger" style="padding:4px 8px;font-size:11px" type="button" onclick="deleteHeadline('${esc(h.id)}')">سڕینەوە</button>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderAds() {
+      document.getElementById("adsCount").textContent = `${state.ads.length} ڕیکلام`;
+      document.getElementById("adsGrid").innerHTML = state.ads.length ? state.ads.map((a, idx) => `
+        <div class="card ${a.image ? "has-bg" : ""}" ${a.image ? `style="background-image:url('${esc(a.image)}')"` : ""}>
+          ${a.image ? `<div class="thumb"><img src="${esc(a.image)}" alt="${esc(a.title)}"></div>` : ""}
+          <h3>${esc(a.title)}</h3>
+          <div class="ad-marquee"><span>${esc(a.ticker || a.title)}</span></div>
+          <div class="row-actions">
+            ${a.phone ? `<a class="btn btn-outline" href="tel:${esc(a.phone)}">📞 ${esc(a.phone)}</a>` : ""}
+            ${unlocked ? `<button class="btn btn-danger" type="button" onclick="deleteAd(${idx})">سڕینەوە</button>` : ""}
+          </div>
+        </div>
+      `).join("") : `<p class="muted">هیچ ڕیکلامێک تۆمار نەکراوە.</p>`;
+    }
+
+    function renderContractors() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const spec = document.getElementById("specialtyFilter").value;
+      const list = state.contractors.filter(c => (!spec || c.specialty === spec) && (!q || `${c.name} ${c.specialty} ${c.area} ${c.phone}`.toLowerCase().includes(q)));
+      document.getElementById("contractorsCount").textContent = `${list.length} وەستا`;
+      document.getElementById("contractorsRow").innerHTML = list.length ? list.map((c, idx) => {
+        const p = (c.phone || "").replace(/\s+/g, "");
+        const wa = p.startsWith("0") ? "964" + p.slice(1) : p;
+        return `
+          <div class="card ${c.image ? "has-bg" : ""}" ${c.image ? `style="background-image:url('${esc(c.image)}')"` : ""}>
+            <div class="thumb">${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.name)}">` : "نموونەی کار"}</div>
+            ${c.specialty ? `<span class="badge">${esc(c.specialty)}</span>` : ""}
+            <h3>${esc(c.name)}</h3>
+            ${c.area ? `<p>📍 ${esc(c.area)}</p>` : ""}
+            ${c.phone ? `<p>📞 ${esc(c.phone)}</p>` : ""}
+            <div class="row-actions">
+              ${wa ? `<a class="btn btn-accent" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">واتسئاپ</a>` : ""}
+              ${p ? `<a class="btn btn-outline" href="tel:${esc(p)}">پەیوەندی</a>` : ""}
+              ${unlocked ? `<button class="btn btn-outline" type="button" onclick="editContractor(${idx})">دەستکاری</button><button class="btn btn-danger" type="button" onclick="deleteContractor(${idx})">سڕینەوە</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("") : `<p class="muted">هیچ وەستایەک نەدۆزرایەوە.</p>`;
+    }
+
+    function renderAll() { renderHeadlinesTicker(); renderAds(); renderContractors(); }
+    renderAll();
+
+    let editingContractorIdx = null;
+    window.deleteHeadline = id => {
+      state.headlines = state.headlines.filter(h => h.id !== id);
+      saveLocalState();
+      renderHeadlinesTicker();
+    };
+    window.deleteAd = idx => { state.ads.splice(idx, 1); saveLocalState(); renderAds(); };
+    window.deleteContractor = idx => {
+      if (editingContractorIdx === idx) {
+        editingContractorIdx = null;
+        document.getElementById("contractorForm").reset();
+        document.getElementById("cPreview").style.display = "none";
+        document.getElementById("cSubmitBtn").textContent = "بڵاوکردنەوە";
+      }
+      state.contractors.splice(idx, 1);
+      saveLocalState();
+      renderContractors();
+    };
+    window.editContractor = idx => {
+      const c = state.contractors[idx];
+      if (!c) return;
+      editingContractorIdx = idx;
+      unlocked = true;
+      editorPanel.classList.add("open");
+      document.getElementById("cName").value = c.name || "";
+      document.getElementById("cSpecialty").value = c.specialty || "";
+      document.getElementById("cArea").value = c.area || "";
+      document.getElementById("cPhone").value = c.phone || "";
+      document.getElementById("cUrl").value = (c.image && !c.image.startsWith("data:")) ? c.image : "";
+      const prev = document.getElementById("cPreview");
+      if (c.image) { prev.src = c.image; prev.style.display = "block"; }
+      else { prev.style.display = "none"; prev.src = ""; }
+      document.getElementById("cSubmitBtn").textContent = "پاشەکەوتکردنی دەستکاری";
+      setSaveNote(`دەستکاریی وەستا (${c.name}) کراوەتەوە.`);
+      editorPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    document.getElementById("bgForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      try {
+        const f = document.getElementById("bgFile").files?.[0];
+        const url = f ? await compressFile(f, 1280, 0.72) : document.getElementById("bgUrl").value.trim();
+        if (!url) return setSaveNote("وێنە یان لینک هەڵبژێرە.", true);
+        state.bg = url; applySiteBackground(url); saveLocalState();
+        setSaveNote("باگراوندی هێدەر و فۆتەر و ماڵپەڕ جێگیر کرا.");
+      } catch (err) { setSaveNote(err.message || "هەڵە لە جێگیرکردنی باگراوند.", true); }
+    });
+
+    document.getElementById("adForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      try {
+        const f = document.getElementById("adFile").files?.[0];
+        const image = f ? await compressFile(f) : document.getElementById("adUrl").value.trim();
+        state.ads.unshift({
+          title: document.getElementById("adTitle").value.trim(),
+          ticker: document.getElementById("adTicker").value.trim(),
+          phone: document.getElementById("adPhone").value.trim(),
+          image
+        });
+        saveLocalState(); renderAds(); e.target.reset();
+        document.getElementById("adPreview").style.display = "none";
+        setSaveNote("ڕیکلام بە نووسینی جوڵاو بڵاو کرایەوە.");
+      } catch (err) { setSaveNote(err.message || "هەڵە لە بڵاوکردنەوەی ڕیکلام.", true); }
+    });
+
+    document.getElementById("cCancelEditBtn").addEventListener("click", () => {
+      editingContractorIdx = null;
+      document.getElementById("contractorForm").reset();
+      document.getElementById("cPreview").style.display = "none";
+      document.getElementById("cSubmitBtn").textContent = "بڵاوکردنەوە";
+      setSaveNote("");
+    });
+
+    document.getElementById("contractorForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      try {
+        const f = document.getElementById("cFile").files?.[0];
+        const existingImg = (editingContractorIdx !== null && state.contractors[editingContractorIdx]) ? state.contractors[editingContractorIdx].image : "";
+        const urlVal = document.getElementById("cUrl").value.trim();
+        const image = f ? await compressFile(f) : (urlVal || existingImg || "");
+        const item = {
+          id: (editingContractorIdx !== null && state.contractors[editingContractorIdx]?.id) ? state.contractors[editingContractorIdx].id : ("c-" + Date.now()),
+          name: document.getElementById("cName").value.trim(),
+          specialty: document.getElementById("cSpecialty").value.trim(),
+          area: document.getElementById("cArea").value.trim(),
+          phone: document.getElementById("cPhone").value.trim(),
+          image
+        };
+        if (editingContractorIdx !== null && state.contractors[editingContractorIdx]) {
+          state.contractors[editingContractorIdx] = item;
+          editingContractorIdx = null;
+          document.getElementById("cSubmitBtn").textContent = "بڵاوکردنەوە";
+          setSaveNote("دەستکاریی وەستا پاشەکەوت کرا.");
+        } else {
+          state.contractors.unshift(item);
+          setSaveNote("وەستا بە سەرکەوتوویی بڵاو کرایەوە.");
+        }
+        saveLocalState(); renderContractors(); e.target.reset();
+        document.getElementById("cPreview").style.display = "none";
+      } catch (err) { setSaveNote(err.message || "هەڵە لە بڵاوکردنەوەی وەستا.", true); }
+    });
+
+    document.getElementById("newsForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const title = document.getElementById("nTitle").value.trim();
+      if (!title) return;
+      state.headlines.unshift({ id: "h-" + Date.now(), title });
+      saveLocalState();
+      renderHeadlinesTicker();
+      e.target.reset();
+      setSaveNote("مانشێتی هەواڵ زیاد کرا.");
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderContractors);
+    document.getElementById("specialtyFilter").addEventListener("change", renderContractors);
+  </script>
+</body>
+</html>
